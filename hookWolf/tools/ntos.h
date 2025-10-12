@@ -1,4 +1,4 @@
-/************************************************************************************
+﻿/************************************************************************************
 *
 *  (C) COPYRIGHT AUTHORS, 2015 - 2019, translated from Microsoft sources/debugger
 *
@@ -42,6 +42,20 @@ extern "C" {
 #pragma warning(push)
 #pragma warning(disable: 4201) // nonstandard extension used : nameless struct/union
 #pragma warning(disable: 4214) // nonstandard extension used : bit field types other than int
+
+// 添加必要的类型定义
+#ifndef NTSTATUS
+typedef LONG NTSTATUS;
+typedef NTSTATUS *PNTSTATUS;
+#endif
+
+#ifndef DEVICE_TYPE
+typedef ULONG DEVICE_TYPE;
+#endif
+
+#ifndef NT_SUCCESS
+#define NT_SUCCESS(Status) (((NTSTATUS)(Status)) >= 0)
+#endif
 
 #ifndef PAGE_SIZE
 #define PAGE_SIZE 0x1000ull

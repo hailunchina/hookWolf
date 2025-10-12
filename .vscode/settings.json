@@ -1,0 +1,33 @@
+{
+    "files.associations": {
+        "fstream": "cpp",
+        "ios": "cpp",
+        "iosfwd": "cpp",
+        "iostream": "cpp",
+        "istream": "cpp",
+        "iterator": "cpp",
+        "memory": "cpp",
+        "new": "cpp",
+        "ostream": "cpp",
+        "string": "cpp",
+        "typeinfo": "cpp",
+        "utility": "cpp",
+        "vector": "cpp",
+        "xiosbase": "cpp",
+        "xlocale": "cpp",
+        "xlocinfo": "cpp",
+        "xlocnum": "cpp",
+        "xmemory": "cpp",
+        "xstddef": "cpp",
+        "xstring": "cpp",
+        "xutility": "cpp",
+        "algorithm": "cpp",
+        "exception": "cpp",
+        "functional": "cpp",
+        "stdexcept": "cpp",
+        "streambuf": "cpp",
+        "iomanip": "cpp",
+        "sstream": "cpp"
+    },
+    "cmake.sourceDirectory": "C:/Users/Administrator/Desktop/hookWolf/hookWolf"
+}
