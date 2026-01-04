@@ -35,6 +35,27 @@
     <ClCompile Include="base_modules\rt_module.cpp">
       <Filter>base_modules</Filter>
     </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="MainFrm.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="hookWolfApp.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="ModernButton.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="ModernEdit.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="ModernListCtrl.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="resource.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="shared.h">
@@ -55,5 +76,32 @@
     <ClInclude Include="base_modules\base_modules.h">
       <Filter>base_modules</Filter>
     </ClInclude>
+    <ClInclude Include="framework.h">
+      <Filter>headers</Filter>
+    </ClInclude>
+    <ClInclude Include="MainFrm.h">
+      <Filter>headers</Filter>
+    </ClInclude>
+    <ClInclude Include="hookWolfApp.h">
+      <Filter>headers</Filter>
+    </ClInclude>
+    <ClInclude Include="ModernButton.h">
+      <Filter>headers</Filter>
+    </ClInclude>
+    <ClInclude Include="ModernEdit.h">
+      <Filter>headers</Filter>
+    </ClInclude>
+    <ClInclude Include="ModernListCtrl.h">
+      <Filter>headers</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>headers</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="resource.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="res\hookWolf.rc2" />
   </ItemGroup>
 </Project>

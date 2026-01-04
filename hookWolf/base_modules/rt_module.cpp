@@ -1,8 +1,12 @@
+﻿
 #include "../shared.h"
 #include "base_modules.h"
 #include "rt_module.h"
 #include "../tools/tools.h"
 #include "../tools/utils.h"
+
+// 初始化Hook回调函数指针
+HookCallbackFunc runtime::g_pHookCallback = nullptr;
 
 template<typename T>
 __forceinline T* runtime::rt_module::va( const unsigned long offset )
@@ -114,11 +118,33 @@ void runtime::rt_module::check_import( base::modules* m_modules )
 				if ( image_func_data->u1.Function == real_address )
 					continue;
 
-				printf( "Hook IAT in module: %15ls, ", me_mod_info->bin_name( ).c_str( ));
-
-				( func_name ) ? printf( "func_name: %25s, ", func_name ) : printf( "ordinal %hu, ", ordinal );
-
-				printf( "patch: 0x%016zX, original: 0x%016zX\n", image_func_data->u1.Function, real_address );
+				// 使用回调函数或printf
+				if (g_pHookCallback)
+				{
+					std::wstring wmodName = me_mod_info->bin_name();
+					// 正确转换wstring到string
+					std::string modName;
+					modName.reserve(wmodName.length());
+					for (wchar_t wc : wmodName)
+					{
+						modName += (char)wc; // 简单转换，假设是ASCII字符
+					}
+					const char* funcName = func_name ? func_name : nullptr;
+					char ordinalStr[32] = {0};
+					if (!funcName)
+					{
+						sprintf_s(ordinalStr, "Ordinal_%hu", ordinal);
+						funcName = ordinalStr;
+					}
+					g_pHookCallback("IAT", modName.c_str(), funcName, 
+						(uintptr_t)image_func_data->u1.Function, (uintptr_t)real_address);
+				}
+				else
+				{
+					printf( "Hook IAT in module: %15ls, ", me_mod_info->bin_name( ).c_str( ));
+					( func_name ) ? printf( "func_name: %25s, ", func_name ) : printf( "ordinal %hu, ", ordinal );
+					printf( "patch: 0x%016zX, original: 0x%016zX\n", image_func_data->u1.Function, real_address );
+				}
 			}
 		}
 	}
@@ -184,12 +210,33 @@ void runtime::rt_module::check_export( )
 
 			if ( rt_address[ rt_ordinal ] != st_address[ st_ordinal ] )
 			{
-				printf( "Hook EAT in module: %15ls, ", me_mod_info->bin_name( ).c_str( ) );
-
-				( rt_name ) ? printf( "name %25s, ", rt_name ) : printf( "ordinal %hu, ", rt_ordinal );
-
-				printf( "patch 0x%X, original 0x%X\n" , rt_address[ rt_ordinal ] , st_address[ st_ordinal ] );
-
+				// 使用回调函数或printf
+				if (g_pHookCallback)
+				{
+					std::wstring wmodName = me_mod_info->bin_name();
+					// 正确转换wstring到string
+					std::string modName;
+					modName.reserve(wmodName.length());
+					for (wchar_t wc : wmodName)
+					{
+						modName += (char)wc; // 简单转换，假设是ASCII字符
+					}
+					const char* funcName = rt_name ? rt_name : nullptr;
+					char ordinalStr[32] = {0};
+					if (!funcName)
+					{
+						sprintf_s(ordinalStr, "Ordinal_%hu", rt_ordinal);
+						funcName = ordinalStr;
+					}
+					g_pHookCallback("EAT", modName.c_str(), funcName, 
+						(uintptr_t)rt_address[rt_ordinal], (uintptr_t)st_address[st_ordinal]);
+				}
+				else
+				{
+					printf( "Hook EAT in module: %15ls, ", me_mod_info->bin_name( ).c_str( ) );
+					( rt_name ) ? printf( "name %25s, ", rt_name ) : printf( "ordinal %hu, ", rt_ordinal );
+					printf( "patch 0x%X, original 0x%X\n" , rt_address[ rt_ordinal ] , st_address[ st_ordinal ] );
+				}
 			}
 		}
 	}
@@ -430,34 +477,60 @@ void runtime::rt_module::check_code_section( )
 
 				const auto total_bytes		= ( patch.index_end				- patch.index_start );
 
-				printf( "Hook inline in module: %ls", me_mod_info->bin_name( ).c_str( ) );
-
 				const auto m_end = ( total_bytes > display_patch_limit ) ? (patch.index_start  + display_patch_limit ) : patch.index_end;
 
 				std::string str_name( patch.name );
+				std::wstring wmodName = me_mod_info->bin_name();
+				// 正确转换wstring到string
+				std::string modName;
+				modName.reserve(wmodName.length());
+				for (wchar_t wc : wmodName)
+				{
+					modName += (char)wc; // 简单转换，假设是ASCII字符
+				}
 
-				printf( "!%s", str_name.c_str() );
+				// 构建函数名（包含偏移）
+				char funcName[256] = {0};
+				if (patch.off)
+					sprintf_s(funcName, "%s+0x%X", str_name.c_str(), patch.off);
+				else
+					sprintf_s(funcName, "%s", str_name.c_str());
 
-				if ( patch.off )
-					printf( "+0x%X", patch.off );
-
-				printf( ", patch: " );
-
+				// 构建patch地址字符串
+				char patchStr[512] = {0};
+				char* pPatch = patchStr;
 				for ( auto x = patch.index_start; x < m_end; x++ )
-					printf( "%02X ", va_section_ptr[ x ] );
-
+				{
+					pPatch += sprintf_s(pPatch, 512 - (pPatch - patchStr), "%02X ", va_section_ptr[ x ] );
+				}
 				if ( m_end != patch.index_end )
-					printf( "+%d ", ( patch.index_end - ( patch.index_start + display_patch_limit ) ) );
+					sprintf_s(pPatch, 512 - (pPatch - patchStr), "+%d bytes", ( patch.index_end - ( patch.index_start + display_patch_limit ) ) );
 
-				printf( ", original: " );
-
+				// 构建原始地址字符串
+				char originalStr[512] = {0};
+				char* pOrig = originalStr;
 				for (auto x = patch.index_start; x < m_end; x++ )
-					printf( "%02X ", st_section_ptr[ x ] );
-
+				{
+					pOrig += sprintf_s(pOrig, 512 - (pOrig - originalStr), "%02X ", st_section_ptr[ x ] );
+				}
 				if ( m_end != patch.index_end )
-					printf( "+%d ", ( patch.index_end - ( patch.index_start + display_patch_limit ) ) );
+					sprintf_s(pOrig, 512 - (pOrig - originalStr), "+%d bytes", ( patch.index_end - ( patch.index_start + display_patch_limit ) ) );
 
-				printf( "\n" );
+				// 使用回调函数或printf
+				if (g_pHookCallback)
+				{
+					// 对于inline hook，我们使用start地址作为patch地址
+					g_pHookCallback("INLINE", modName.c_str(), funcName, 
+						(uintptr_t)start, (uintptr_t)start);
+				}
+				else
+				{
+					printf( "Hook inline in module: %ls", me_mod_info->bin_name( ).c_str( ) );
+					printf( "!%s", str_name.c_str() );
+					if ( patch.off )
+						printf( "+0x%X", patch.off );
+					printf( ", patch: %s, original: %s\n", patchStr, originalStr );
+				}
 			}
 			else
 			{

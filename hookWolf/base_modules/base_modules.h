@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 namespace base
 {
 	class module_info

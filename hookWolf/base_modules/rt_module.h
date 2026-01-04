@@ -1,6 +1,13 @@
-#pragma once
+﻿#pragma once
+
+// Hook回调函数类型
+typedef void (*HookCallbackFunc)(const char* type, const char* module, const char* function, uintptr_t patchAddr, uintptr_t originalAddr);
+
 namespace runtime
 {
+	// 设置Hook回调函数
+	extern HookCallbackFunc g_pHookCallback;
+
 	class rt_module
 	{
 	public:

@@ -1,4 +1,4 @@
-#include <utility>
+﻿#include <utility>
 #include "../shared.h"
 #include "base_modules.h"
 #include "../tools/tools.h"
@@ -155,3 +155,4 @@ IMAGE_SECTION_HEADER* base::module_info::get_st_section_header( ) const
 {
 	return m_section_header;
 }
+

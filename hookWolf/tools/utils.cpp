@@ -1,9 +1,13 @@
+﻿
 #include "../shared.h"
 #include "utils.h"
 #include <algorithm>
 #include <iterator>
 #include <fstream>
 #include <tlhelp32.h>
+#include <windows.h>
+#include <sddl.h>
+#include <psapi.h>
 
 
 uint32_t utils::find_process_id( std::wstring processName )
@@ -169,4 +173,58 @@ bool utils::open_bin_file( const std::wstring& file, std::vector<uint8_t>& data 
 	file_stream.close( );
 
 	return !data.empty( );
+}
+
+bool utils::enable_debug_privilege()
+{
+	HANDLE hToken = NULL;
+	TOKEN_PRIVILEGES tkp = { 0 };
+
+	// 打开当前进程的访问令牌
+	if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &hToken))
+	{
+		return false;
+	}
+
+	// 获取调试权限的LUID
+	if (!LookupPrivilegeValue(NULL, SE_DEBUG_NAME, &tkp.Privileges[0].Luid))
+	{
+		CloseHandle(hToken);
+		return false;
+	}
+
+	// 启用调试权限
+	tkp.PrivilegeCount = 1;
+	tkp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+
+	BOOL bResult = AdjustTokenPrivileges(hToken, FALSE, &tkp, 0, NULL, NULL);
+	DWORD dwError = GetLastError();
+
+	CloseHandle(hToken);
+
+	// 即使AdjustTokenPrivileges返回成功，也需要检查GetLastError
+	// 如果权限已经启用，GetLastError可能返回ERROR_NOT_ALL_ASSIGNED，这也是正常的
+	return bResult != FALSE && (dwError == ERROR_SUCCESS || dwError == ERROR_NOT_ALL_ASSIGNED);
+}
+
+bool utils::is_admin()
+{
+	BOOL bIsAdmin = FALSE;
+	SID_IDENTIFIER_AUTHORITY NtAuthority = SECURITY_NT_AUTHORITY;
+	PSID AdministratorsGroup = NULL;
+
+	// 创建管理员组的SID
+	if (AllocateAndInitializeSid(&NtAuthority, 2, SECURITY_BUILTIN_DOMAIN_RID,
+		DOMAIN_ALIAS_RID_ADMINS, 0, 0, 0, 0, 0, 0, &AdministratorsGroup))
+	{
+		// 检查当前用户是否在管理员组中
+		if (!CheckTokenMembership(NULL, AdministratorsGroup, &bIsAdmin))
+		{
+			bIsAdmin = FALSE;
+		}
+
+		FreeSid(AdministratorsGroup);
+	}
+
+	return bIsAdmin != FALSE;
 }

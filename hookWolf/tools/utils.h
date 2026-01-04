@@ -1,4 +1,8 @@
-#pragma once
+﻿#pragma once
+#include <string>
+#include <vector>
+#include <cstdint>
+
 namespace utils
 {
 	std::wstring get_file_name( const std::wstring& str );
@@ -8,4 +12,6 @@ namespace utils
 	std::wstring remove_device( std::wstring device_path );
 	bool open_bin_file( const std::wstring& file, std::vector<uint8_t>& data );
 	uint32_t find_process_id( std::wstring processName );
+	bool enable_debug_privilege();
+	bool is_admin();
 }

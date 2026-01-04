@@ -1,6 +1,7 @@
-#pragma once
+﻿#pragma once
 #include <Windows.h>
 #include <iostream>
+#include <string>
 #include <assert.h>
 #include <vector>
 #include <dbghelp.h>
